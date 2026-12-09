@@ -1,0 +1,18 @@
+# Local dataset: never commit source data
+data/
+*.csv
+*.csv.gz
+
+# Generated reports and plots
+reports/*
+!reports/.gitkeep
+
+# Python and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+
+# Local machine settings
+.env

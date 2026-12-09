@@ -1,0 +1,11 @@
+{
+  "train_rows_per_file": 20000,
+  "pca_components": 8,
+  "isolation_forest_estimators": 200,
+  "threshold_percentile": 99.0,
+  "alarm_trigger_samples": 3,
+  "alarm_clear_samples": 3,
+  "alarm_clear_threshold_ratio": 0.8,
+  "max_contiguous_gap_seconds": 2.0,
+  "random_seed": 42
+}
