@@ -2,7 +2,7 @@
 
 Fit on train1-train3, calibrate thresholds on the first half of train4,
 validate normal alarms on the second half of train4, and evaluate on the
-official labeled test files. Test labels are used for reporting only.
+official labeled test files. Their labels have been inspected during development, so these results are development results, not an untouched final test.
 """
 from __future__ import annotations
 
@@ -433,8 +433,9 @@ def main() -> None:
     print(f"Train4 calibration rows: {len(calibration):,}")
     print(f"Train4 normal-validation rows: {len(validation):,}")
     print(
-        "Official test files are evaluated once; do not tune from their "
-        "labels if they are to remain final test results."
+        "Development status: test1/test2 labels have already been inspected "
+        "during development. Do not describe these results as an untouched "
+        "final test."
     )
 
     validation_scores = score_models(models, X_validation)
@@ -502,9 +503,9 @@ def main() -> None:
 
     print(f"\nReports written to {output_dir}")
     print(
-        "Interpretation caution: the official test labels were used only "
-        "for evaluation in this script. Once you inspect these metrics and "
-        "change the model/config, these test files become development data."
+        "Interpretation caution: test1/test2 have already been inspected "
+        "during development. Treat these results as development results, "
+        "not an untouched final evaluation."
     )
 
 
