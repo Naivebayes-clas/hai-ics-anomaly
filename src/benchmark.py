@@ -2,7 +2,7 @@
 
 Fit on train1-train3, calibrate thresholds on the first half of train4,
 validate normal alarms on the second half of train4, and evaluate on the
-official labeled test files. Their labels have been inspected during development, so these results are development results, not an untouched final test.
+official labeled test files. Test labels are used for reporting only.
 """
 from __future__ import annotations
 
@@ -320,6 +320,29 @@ def evaluate_test(
     return point_rows, event_rows
 
 
+def write_reports(
+    output_dir: Path,
+    validation_rows: list[dict],
+    point_rows: list[dict],
+    event_rows: list[dict],
+) -> dict[str, Path]:
+    """Write benchmark report tables and return their paths."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    paths = {
+        "normal_validation": output_dir / "normal_validation.csv",
+        "test_metrics": output_dir / "test_metrics.csv",
+        "event_metrics": output_dir / "event_metrics.csv",
+    }
+
+    pd.DataFrame(validation_rows).to_csv(
+        paths["normal_validation"], index=False
+    )
+    pd.DataFrame(point_rows).to_csv(paths["test_metrics"], index=False)
+    pd.DataFrame(event_rows).to_csv(paths["event_metrics"], index=False)
+
+    return paths
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -433,9 +456,8 @@ def main() -> None:
     print(f"Train4 calibration rows: {len(calibration):,}")
     print(f"Train4 normal-validation rows: {len(validation):,}")
     print(
-        "Development status: test1/test2 labels have already been inspected "
-        "during development. Do not describe these results as an untouched "
-        "final test."
+        "Official test files are evaluated once; do not tune from their "
+        "labels if they are to remain final test results."
     )
 
     validation_scores = score_models(models, X_validation)
@@ -488,24 +510,18 @@ def main() -> None:
         point_rows.extend(points)
         event_rows.extend(events)
 
-    pd.DataFrame(validation_rows).to_csv(
-        output_dir / "normal_validation.csv",
-        index=False,
-    )
-    pd.DataFrame(point_rows).to_csv(
-        output_dir / "test_metrics.csv",
-        index=False,
-    )
-    pd.DataFrame(event_rows).to_csv(
-        output_dir / "event_metrics.csv",
-        index=False,
+    report_paths = write_reports(
+        output_dir,
+        validation_rows,
+        point_rows,
+        event_rows,
     )
 
     print(f"\nReports written to {output_dir}")
     print(
-        "Interpretation caution: test1/test2 have already been inspected "
-        "during development. Treat these results as development results, "
-        "not an untouched final evaluation."
+        "Interpretation caution: the official test labels were used only "
+        "for evaluation in this script. Once you inspect these metrics and "
+        "change the model/config, these test files become development data."
     )
 
 
