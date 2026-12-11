@@ -5,7 +5,8 @@
   "threshold_percentile": 99.0,
   "alarm_trigger_samples": 3,
   "alarm_clear_samples": 3,
-  "alarm_clear_threshold_ratio": 0.8,
   "max_contiguous_gap_seconds": 2.0,
-  "random_seed": 42
+  "random_seed": 42,
+  "normal_validation_calibration_fraction": 0.5,
+  "normal_validation_clear_percentile": 95.0
 }
