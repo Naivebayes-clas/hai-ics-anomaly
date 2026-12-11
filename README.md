@@ -123,3 +123,62 @@ upstream HAI repository states CC BY-SA 4.0 terms for its work. Obtain the
 data from the official source, retain its attribution, and review its terms
 before redistributing the data or adaptations. This repository's MIT
 license does not relicense the HAI dataset.
+
+## Development evaluation results
+
+These results document the current development pipeline. They are not an
+untouched final evaluation. The HAI test1/test2 labels have been inspected
+during development and must not be presented as an independent final holdout.
+
+### Normal-only development check: leave-one-training-run-out
+
+For each fold, three training runs are used to fit the detectors. The
+held-out run is split chronologically: the first half calibrates activation
+and clear thresholds, and the second half measures normal-operation alarms.
+Thresholds use the configured calibration score percentiles (99th percentile
+to activate, 95th percentile to clear). The alarm state starts fresh at the
+validation boundary. This experiment uses only `hai-train1.csv` through
+`hai-train4.csv`; it does not use test files or attack labels.
+
+Per-fold results:
+
+| Held-out run | Method           | Raw score FAR | Persistent alarm FAR | Validation time alarmed | New alarm episodes/hour |
+| ------------ | ---------------- | -------------:| --------------------:| -----------------------:| -----------------------:|
+| train1       | PCA              | 0.596%        | 0.199%               | 0.199%                  | 0.154                   |
+| train1       | Isolation Forest | 0.923%        | 1.717%               | 1.717%                  | 0.462                   |
+| train2       | PCA              | 1.789%        | 2.532%               | 2.532%                  | 0.840                   |
+| train2       | Isolation Forest | 0.012%        | 0.073%               | 0.073%                  | 0.025                   |
+| train3       | PCA              | 0.629%        | 0.000%               | 0.000%                  | 0.000                   |
+| train3       | Isolation Forest | 0.005%        | 0.000%               | 0.000%                  | 0.000                   |
+| train4       | PCA              | 1.443%        | 1.430%               | 1.430%                  | 0.400                   |
+| train4       | Isolation Forest | 0.303%        | 0.623%               | 0.623%                  | 0.473                   |
+
+Across the four folds, mean persistent alarm time was 1.04% for PCA and 0.60%
+for Isolation Forest. These averages hide run-to-run variation: PCA's
+persistent alarm FAR ranged from 0% to 2.53%, while Isolation Forest's ranged
+from 0% to 1.72%. The four runs are from one dataset, not independent plants
+or operating environments. This normal-only check says nothing about attack
+detection quality.
+
+Recreate this report, with `HAI_DATA_DIR` pointing to the local HAI 23.05
+directory, using:
+
+```bash
+python -m src.normal_validation
+
+The generated fold-level and summary CSV reports are written under `reports/` and are ignored by Git.
+
+### Attack detection development results: official test files
+
+The following results are reported separately from the normal-only check. They come from the current fixed PCA and Isolation Forest baseline evaluated on `hai-test1.csv` and `hai-test2.csv` with their corresponding labels.
+
+| Test file | Method           | Point F1 | Point recall | Normal-sample FAR | Attacks covered | New alarm activations during attacks |
+| --------- | ---------------- | -------- | ------------ | ----------------- | --------------- | ------------------------------------ |
+| test1     | PCA              | 0.5074   | 0.3566       | 0.29%             | 7/14            | 7/14                                 |
+| test1     | Isolation Forest | 0.0000   | 0.0000       | 0.00%             | 0/14            | 0/14                                 |
+| test2     | PCA              | 0.4073   | 0.2912       | 0.53%             | 12/38           | 12/38                                |
+| test2     | Isolation Forest | 0.0340   | 0.0893       | 15.76%            | 6/38            | 1/38                                 |
+
+An attack can be covered by an alarm that was already active at its onset; coverage is therefore not necessarily a new attack-triggered alarm. Event reports distinguish pre-existing alarms from activations during the event. Point metrics and event metrics answer different questions and should be reported separately.
+
+Because these test labels have already been inspected during development, test1/test2 are development data for this project, not an untouched final holdout. Do not tune on these results and then describe them as independent final-test performance. A future final claim requires genuinely unseen labeled data or a new evaluation run.
