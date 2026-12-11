@@ -163,8 +163,9 @@ detection quality.
 Recreate this report, with `HAI_DATA_DIR` pointing to the local HAI 23.05
 directory, using:
 
-```bash
+```
 python -m src.normal_validation
+```
 
 The generated fold-level and summary CSV reports are written under `reports/` and are ignored by Git.
 
