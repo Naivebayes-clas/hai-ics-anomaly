@@ -1,0 +1,18 @@
+{
+  "protocol_id": "batadal-normal-transfer-v1",
+  "training_dataset": "official BATADAL Training Dataset 1 only",
+  "chronological_fit_fraction": 0.60,
+  "chronological_calibration_fraction": 0.20,
+  "chronological_normal_validation_fraction": 0.20,
+  "pca_components": 8,
+  "isolation_forest_estimators": 200,
+  "random_seed": 42,
+  "activation_percentile": 99.0,
+  "clear_percentile": 95.0,
+  "alarm_trigger_observed_samples": 3,
+  "alarm_clear_observed_samples": 3,
+  "gap_reset_multiplier_of_training_median_interval": 1.5,
+  "features": "Numeric process columns only. Exclude timestamp and any label/attack/metadata columns. Determine and record exact columns from Training Dataset 1 only.",
+  "missing_values": "Fail validation; do not impute in this baseline.",
+  "test_policy": "Freeze implementation and normal-only report before opening test data or attack intervals. Do not tune on Training Dataset 2 or test labels."
+}
