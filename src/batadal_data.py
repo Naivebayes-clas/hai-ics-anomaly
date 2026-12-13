@@ -88,6 +88,64 @@ def load_normal_csv(
 
     return frame, feature_columns
 
+def load_test_csv(
+    path: str | Path,
+    expected_features: list[str],
+) -> tuple[pd.DataFrame, list[str]]:
+    """Load unlabeled BATADAL test telemetry; never load attack intervals."""
+    csv_path = Path(path).expanduser().resolve()
+    if not csv_path.is_file():
+        raise FileNotFoundError(f"BATADAL test CSV not found: {csv_path}")
+
+    frame = pd.read_csv(csv_path)
+
+    if TIMESTAMP_COLUMN not in frame.columns:
+        raise ValueError(
+            f"Missing required timestamp column {TIMESTAMP_COLUMN!r}."
+        )
+
+    frame[TIMESTAMP_COLUMN] = pd.to_datetime(
+        frame[TIMESTAMP_COLUMN].astype(str),
+        format=TIMESTAMP_FORMAT,
+        errors="coerce",
+    )
+    if frame[TIMESTAMP_COLUMN].isna().any():
+        raise ValueError("Invalid BATADAL test timestamps.")
+    if frame[TIMESTAMP_COLUMN].duplicated().any():
+        raise ValueError("Duplicate BATADAL test timestamps.")
+    if not frame[TIMESTAMP_COLUMN].is_monotonic_increasing:
+        raise ValueError("BATADAL test timestamps are not increasing.")
+
+    features = [column for column in frame.columns if column != TIMESTAMP_COLUMN]
+
+    # Do not silently accept labels or metadata in the test feature matrix.
+    forbidden = {
+        column for column in features
+        if any(term in column.lower() for term in ("label", "attack", "flag"))
+    }
+    if forbidden:
+        raise ValueError(
+            f"Unexpected label/metadata columns in test telemetry: "
+            f"{sorted(forbidden)}"
+        )
+
+    if features != expected_features:
+        raise ValueError(
+            "Test feature columns/order differ from Training Dataset 1."
+        )
+
+    for column in features:
+        frame[column] = pd.to_numeric(frame[column], errors="coerce")
+
+    values = frame[features].to_numpy(dtype=float)
+    if not np.isfinite(values).all():
+        raise ValueError(
+            "BATADAL test features contain missing or non-finite values."
+        )
+
+    return frame, features
+
+
 
 def describe_normal_csv(path: str | Path | None = None) -> None:
     """Print a concise validation summary for Training Dataset 1."""

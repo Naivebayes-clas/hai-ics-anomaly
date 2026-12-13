@@ -68,3 +68,21 @@ attack is not a new attack-triggered activation.
 If test results motivate any model or configuration changes, BATADAL becomes
 development data for those changes; reserve another unseen dataset or run
 for a later independent evaluation.
+
+## Frozen event-alignment convention
+
+Attack intervals are represented as inclusive start and end timestamps.
+Both endpoints must match telemetry timestamps exactly; do not round, snap,
+or infer endpoints from detector scores.
+
+For event coverage and alarm attribution, include every telemetry row from
+the start row through the end row, inclusive. An alarm counts as pre-existing
+only if it was active on the sample immediately before the event starts.
+A new activation during an event is reported separately.
+
+For elapsed-time weighting, each sample represents the interval from its
+timestamp to the next observed timestamp. The final sample uses the median
+valid sampling interval. Gaps greater than the configured 1.5-hour limit are
+excluded from observed exposure and reset consecutive-sample alarm counters.
+This is the benchmark's declared interval convention; event-duration metrics
+are conditional on it.

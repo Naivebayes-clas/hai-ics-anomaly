@@ -68,3 +68,52 @@ def test_loader_rejects_invalid_timestamp_format(tmp_path):
 
     with pytest.raises(ValueError, match="Invalid"):
         load_normal_csv(path)
+
+
+def test_load_test_csv_accepts_matching_unlabeled_schema(tmp_path):
+    from src.batadal_data import load_test_csv
+
+    path = tmp_path / "test.csv"
+    pd.DataFrame({
+        "DATETIME": ["06/01/17 00", "06/01/17 01"],
+        "FLOW_A": [1.0, 1.1],
+        "LEVEL_A": [3.0, 3.1],
+    }).to_csv(path, index=False)
+
+    frame, features = load_test_csv(
+        path,
+        expected_features=["FLOW_A", "LEVEL_A"],
+    )
+
+    assert features == ["FLOW_A", "LEVEL_A"]
+    assert len(frame) == 2
+
+
+def test_load_test_csv_rejects_schema_mismatch(tmp_path):
+    from src.batadal_data import load_test_csv
+    import pytest
+
+    path = tmp_path / "test.csv"
+    pd.DataFrame({
+        "DATETIME": ["06/01/17 00"],
+        "FLOW_A": [1.0],
+        "OTHER_SENSOR": [2.0],
+    }).to_csv(path, index=False)
+
+    with pytest.raises(ValueError, match="differ"):
+        load_test_csv(path, expected_features=["FLOW_A", "LEVEL_A"])
+
+
+def test_load_test_csv_rejects_label_column(tmp_path):
+    from src.batadal_data import load_test_csv
+    import pytest
+
+    path = tmp_path / "test.csv"
+    pd.DataFrame({
+        "DATETIME": ["06/01/17 00"],
+        "FLOW_A": [1.0],
+        "ATT_FLAG": [1],
+    }).to_csv(path, index=False)
+
+    with pytest.raises(ValueError, match="label/metadata"):
+        load_test_csv(path, expected_features=["FLOW_A", "ATT_FLAG"])
