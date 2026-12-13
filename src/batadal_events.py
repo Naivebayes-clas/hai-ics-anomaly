@@ -123,7 +123,14 @@ def evaluate_attack_events(
         ]
 
         active_at_onset = bool(alarm[start_index])
-        preexisting = start_index > 0 and bool(alarm[start_index - 1])
+
+        # A pre-existing alarm must be part of an episode that began before
+        # onset and remains active at the onset sample. An alarm on only the
+        # previous sample, cleared at onset, does not cover this event.
+        preexisting = any(
+            episode_start < start_index < episode_end
+            for episode_start, episode_end in episodes
+        )
         covered = bool(event_alarm.any())
 
         if preexisting and new_activations:

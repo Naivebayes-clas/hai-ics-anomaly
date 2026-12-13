@@ -86,3 +86,20 @@ def test_rejects_unaligned_event_endpoints():
             times,
             [(times.iloc[1] + pd.Timedelta(minutes=30), times.iloc[2])],
         )
+
+
+def test_alarm_cleared_at_event_onset_is_not_preexisting_coverage():
+    times = hourly_times(5)
+    alarm = np.array([0, 0, 1, 0, 0])
+
+    result = evaluate_attack_events(
+        timestamps=times,
+        alarm=alarm,
+        intervals=[(times.iloc[3], times.iloc[4])],
+        max_gap_seconds=5400,
+    )[0]
+
+    assert result["alarm_active_at_onset"] is False
+    assert result["alarm_preexisting_before_onset"] is False
+    assert result["event_covered_by_alarm"] is False
+    assert result["alarm_attribution"] == "uncovered"
