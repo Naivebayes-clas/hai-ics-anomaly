@@ -272,6 +272,101 @@ def validate_normal(
     return pd.DataFrame(rows)
 
 
+def fit_models(
+    X_fit: np.ndarray,
+    X_calibration: np.ndarray,
+    cfg: dict,
+) -> dict:
+    """Fit PCA and Isolation Forest; calibrate frozen score thresholds."""
+    X_fit = np.asarray(X_fit, dtype=float)
+    X_calibration = np.asarray(X_calibration, dtype=float)
+
+    if X_fit.ndim != 2 or X_calibration.ndim != 2:
+        raise ValueError("Fit and calibration data must be 2-D.")
+    if X_fit.shape[1] != X_calibration.shape[1]:
+        raise ValueError("Fit and calibration feature counts differ.")
+    if not np.isfinite(X_fit).all() or not np.isfinite(X_calibration).all():
+        raise ValueError("Fit or calibration data contain non-finite values.")
+
+    seed = int(cfg["random_seed"])
+    activation_percentile = float(cfg["threshold_percentile"])
+    clear_percentile = float(
+        cfg["normal_validation_clear_percentile"]
+    )
+
+    if not 0 < clear_percentile < activation_percentile < 100:
+        raise ValueError(
+            "Require 0 < clear percentile < activation percentile < 100."
+        )
+
+    models = {}
+
+    pca_scaler = StandardScaler()
+    X_fit_scaled = pca_scaler.fit_transform(X_fit)
+    n_components = int(cfg["pca_components"])
+
+    if n_components > min(X_fit_scaled.shape):
+        raise ValueError("PCA components exceed fit matrix dimensions.")
+
+    pca = PCA(n_components=n_components, random_state=seed)
+    pca.fit(X_fit_scaled)
+
+    def pca_score(values):
+        scaled = pca_scaler.transform(np.asarray(values, dtype=float))
+        reconstructed = pca.inverse_transform(pca.transform(scaled))
+        return np.mean((scaled - reconstructed) ** 2, axis=1)
+
+    pca_calibration_scores = pca_score(X_calibration)
+    models["pca"] = {
+        "score": pca_score,
+        "threshold": float(np.percentile(
+            pca_calibration_scores, activation_percentile
+        )),
+        "clear_threshold": float(np.percentile(
+            pca_calibration_scores, clear_percentile
+        )),
+    }
+
+    if_scaler = StandardScaler()
+    X_fit_if = if_scaler.fit_transform(X_fit)
+    iforest = IsolationForest(
+        n_estimators=int(cfg["isolation_forest_estimators"]),
+        contamination="auto",
+        random_state=seed,
+        n_jobs=-1,
+    )
+    iforest.fit(X_fit_if)
+
+    def iforest_score(values):
+        values = np.asarray(values, dtype=float)
+        return -iforest.score_samples(if_scaler.transform(values))
+
+    if_calibration_scores = iforest_score(X_calibration)
+    models["isolation_forest"] = {
+        "score": iforest_score,
+        "threshold": float(np.percentile(
+            if_calibration_scores, activation_percentile
+        )),
+        "clear_threshold": float(np.percentile(
+            if_calibration_scores, clear_percentile
+        )),
+    }
+
+    return models
+
+
+def score_in_batches(score_function, X, batch_size: int = 20_000):
+    """Score rows in chunks to limit temporary memory use."""
+    X = np.asarray(X, dtype=float)
+    if X.ndim != 2:
+        raise ValueError("X must be a 2-D array.")
+    chunks = [
+        score_function(X[start:start + batch_size])
+        for start in range(0, len(X), batch_size)
+    ]
+    return np.concatenate(chunks) if chunks else np.array([], dtype=float)
+
+
 def main() -> None:
     project_root = Path(__file__).resolve().parents[1]
     config_path = project_root / "configs" / "batadal_v1.json"
