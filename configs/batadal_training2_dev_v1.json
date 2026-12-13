@@ -1,0 +1,17 @@
+{
+  "protocol_id": "batadal-training2-development-v1",
+  "purpose": "Exploratory assessment using partially labeled Training Dataset 2",
+  "source_file_expected": "BATADAL_dataset04.csv",
+  "model_source": "Use the already frozen Training Dataset 1 fit and calibration procedure",
+  "model_fitting_on_training2": false,
+  "threshold_tuning_on_training2": false,
+  "label_policy": "ATT_FLAG and approximate attack intervals are exploratory references only",
+  "reporting": [
+    "ATT_FLAG counts and contiguous intervals",
+    "point metrics against ATT_FLAG, explicitly marked approximate",
+    "alarm-event coverage and delay against listed approximate intervals",
+    "normal-period false alarms only where the supplied labels identify normal periods"
+  ],
+  "test_policy": "Do not use Training Dataset 2 to select settings and then present BATADAL test results as independent final performance",
+  "limitation": "Training Dataset 2 operating demand patterns may differ from the official test dataset"
+}
