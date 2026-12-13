@@ -1,7 +1,7 @@
 # BATADAL Training Dataset 2: exploratory development results
 
-Protocol: `batadal-training2-dev-v1`  
-Source: BATADAL official data page  
+Protocol: `batadal-training2-dev-v1`
+Source: BATADAL official data page
 Local data file SHA-256:
 `4746beab2cfcdb5e68c7fa197a7522aecb70189d61dcc3eb1f870d2ce387068b`
 
