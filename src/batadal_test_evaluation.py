@@ -6,13 +6,16 @@ the previously frozen 60/20/20 chronological split.
 """
 from __future__ import annotations
 
+
 import argparse
 import json
 import os
 from pathlib import Path
 
+
 import numpy as np
 import pandas as pd
+
 
 from src.batadal_data import load_normal_csv, load_test_csv
 from src.batadal_events import evaluate_attack_events, labels_from_intervals
@@ -22,6 +25,7 @@ from src.batadal_normal_validation import (
     exposure_seconds,
     fit_models,
     score_in_batches,
+    training_gap_limit_seconds,
 )
 
 
@@ -54,17 +58,29 @@ def point_metrics(truth: np.ndarray, prediction: np.ndarray) -> dict:
     }
 
 
-def read_attack_intervals(path: Path) -> list[tuple[pd.Timestamp, pd.Timestamp, int]]:
+def read_attack_intervals(
+    path: Path,
+) -> list[tuple[pd.Timestamp, pd.Timestamp, int]]:
     """Read attack intervals; start and end timestamps are inclusive."""
     table = pd.read_csv(path)
 
     required = {"id", "start", "end"}
     missing = required - set(table.columns)
     if missing:
-        raise ValueError(f"Attack interval file is missing columns: {sorted(missing)}")
+        raise ValueError(
+            f"Attack interval file is missing columns: {sorted(missing)}"
+        )
 
-    starts = pd.to_datetime(table["start"], format="%Y-%m-%d %H:%M", errors="coerce")
-    ends = pd.to_datetime(table["end"], format="%Y-%m-%d %H:%M", errors="coerce")
+    starts = pd.to_datetime(
+        table["start"],
+        format="%Y-%m-%d %H:%M",
+        errors="coerce",
+    )
+    ends = pd.to_datetime(
+        table["end"],
+        format="%Y-%m-%d %H:%M",
+        errors="coerce",
+    )
 
     if starts.isna().any() or ends.isna().any():
         raise ValueError("Attack interval file contains invalid timestamps.")
@@ -87,24 +103,15 @@ def evaluate_test_frame(
     intervals: list[tuple[pd.Timestamp, pd.Timestamp, int]],
     models: dict,
     config: dict,
+    max_gap_seconds: float,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Evaluate models on one test stream with frozen thresholds."""
+    """Evaluate models on one test stream with frozen thresholds and gap limit."""
     times = frame["DATETIME"].reset_index(drop=True)
     X = frame[feature_columns].to_numpy(dtype=float)
 
     interval_pairs = [(start, end) for start, end, _attack_id in intervals]
     truth = labels_from_intervals(times, interval_pairs)
 
-    median_interval_seconds = float(
-        times.diff().dt.total_seconds().dropna().median()
-    )
-    if not np.isfinite(median_interval_seconds) or median_interval_seconds <= 0:
-        raise ValueError("Could not infer a valid test sampling interval.")
-
-    max_gap_seconds = (
-        median_interval_seconds
-        * float(config["gap_reset_multiplier_of_training_median_interval"])
-    )
     exposure = exposure_seconds(times, max_gap_seconds)
 
     point_rows = []
@@ -178,7 +185,10 @@ def evaluate_test_frame(
             max_gap_seconds=max_gap_seconds,
         )
 
-        for event, (_start, _end, attack_id) in zip(event_metrics, intervals):
+        for event, (_start, _end, attack_id) in zip(
+            event_metrics,
+            intervals,
+        ):
             event_rows.append({
                 "method": method,
                 "attack_id": attack_id,
@@ -217,6 +227,11 @@ def main() -> None:
         config = json.load(stream)
 
     normal, feature_columns = load_normal_csv(args.normal_csv)
+    max_gap_seconds = training_gap_limit_seconds(
+        normal["DATETIME"],
+        float(config["gap_reset_multiplier_of_training_median_interval"]),
+    )
+
     test, test_features = load_test_csv(
         args.test_csv,
         expected_features=feature_columns,
@@ -261,6 +276,7 @@ def main() -> None:
         intervals=intervals_with_ids,
         models=models,
         config=config,
+        max_gap_seconds=max_gap_seconds,
     )
 
     reports_dir = project_root / "reports"

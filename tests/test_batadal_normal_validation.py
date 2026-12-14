@@ -7,7 +7,15 @@ from src.batadal_normal_validation import (
     alarm_state,
     validate_normal,
 )
+from src.batadal_normal_validation import training_gap_limit_seconds
 
+
+def test_training_gap_limit_uses_training_median_interval():
+    timestamps = pd.Series(
+        pd.date_range("2022-01-01", periods=4, freq="h")
+    )
+
+    assert training_gap_limit_seconds(timestamps, 1.5) == 5400.0
 
 def test_alarm_state_uses_hysteresis_and_consecutive_samples():
     times = pd.Series(pd.date_range("2022-01-01", periods=7, freq="h"))
