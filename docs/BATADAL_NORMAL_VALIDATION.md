@@ -1,6 +1,6 @@
 # BATADAL normal-only validation, development result
 
-Protocol: `batadal-protocol-v1`
+Protocol: `batadal-normal-transfer-v1`
 Data used: official BATADAL Training Dataset 1 only
 Local file SHA-256: `8ca6cb851242254d2605b5a53ba3ba5009e2213a545d65396615f1ce0b426e1b`
 

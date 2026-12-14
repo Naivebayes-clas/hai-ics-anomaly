@@ -1,6 +1,6 @@
 # BATADAL external-dataset evaluation
 
-Protocol: `batadal-protocol-v1`
+Protocol: `batadal-normal-transfer-v1`
 Event evaluator: `batadal-event-eval-v1`
 
 This report records the fixed PCA and Isolation Forest baselines evaluated
