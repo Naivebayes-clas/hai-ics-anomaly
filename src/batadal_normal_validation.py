@@ -1,9 +1,11 @@
 """Normal-only chronological validation for BATADAL Training Dataset 1."""
 from __future__ import annotations
 
+
 import json
 import os
 from pathlib import Path
+
 
 import numpy as np
 import pandas as pd
@@ -11,7 +13,32 @@ from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
 
+
 from src.batadal_data import load_normal_csv
+
+
+def training_gap_limit_seconds(
+    timestamps: pd.Series,
+    multiplier: float,
+) -> float:
+    """Calculate the gap-reset limit from training timestamp intervals."""
+    times = pd.to_datetime(
+        timestamps,
+        errors="coerce",
+    ).reset_index(drop=True)
+
+    if times.isna().any():
+        raise ValueError("Training timestamps contain invalid values.")
+    if len(times) < 2:
+        raise ValueError("At least two training timestamps are required.")
+    if not np.isfinite(multiplier) or multiplier <= 0:
+        raise ValueError("Gap multiplier must be finite and positive.")
+
+    differences = times.diff().dt.total_seconds().to_numpy()[1:]
+    if not np.isfinite(differences).all() or np.any(differences <= 0):
+        raise ValueError("Training timestamps must be strictly increasing.")
+
+    return float(np.median(differences) * multiplier)
 
 
 def alarm_state(
@@ -197,16 +224,9 @@ def validate_normal(
         "isolation_forest": isolation_score,
     }
 
-    interval_hours = (
-        times.diff().dt.total_seconds().dropna().median() / 3600.0
-    )
-    if not np.isfinite(interval_hours) or interval_hours <= 0:
-        raise ValueError("Could not determine a positive sampling interval.")
-
-    gap_limit_seconds = (
-        interval_hours
-        * 3600.0
-        * float(config["gap_reset_multiplier_of_training_median_interval"])
+    gap_limit_seconds = training_gap_limit_seconds(
+        times,
+        float(config["gap_reset_multiplier_of_training_median_interval"]),
     )
 
     rows = []
