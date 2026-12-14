@@ -6,16 +6,19 @@ files or labels are loaded by this module.
 """
 from __future__ import annotations
 
+
 import argparse
 import json
 import os
 from pathlib import Path
+
 
 import numpy as np
 import pandas as pd
 from sklearn.decomposition import PCA
 from sklearn.ensemble import IsolationForest
 from sklearn.preprocessing import StandardScaler
+
 
 from src.benchmark import alarm_state, load_training
 from src.event_metrics import row_exposure_seconds
@@ -142,11 +145,10 @@ def summarize_validation(
     validation_start: int,
     max_gap_seconds: float,
 ) -> dict:
-    """Summarize false alarms on the held-out normal validation segment.
+    """Summarize alarms on the held-out validation segment.
 
-    Alarm state is run across the complete held-out run, including the
-    calibration segment, so an alarm active at validation start is not
-    incorrectly treated as a newly activated episode.
+    Alarm state is reset at the start of validation, so the first validation
+    sample is not treated as continuing an alarm from calibration.
     """
     scores = np.asarray(scores, dtype=float)
     alarms = np.asarray(alarms, dtype=int)
@@ -163,7 +165,6 @@ def summarize_validation(
 
     validation_scores = scores[validation_start:]
     validation_alarms = alarms[validation_start:]
-    validation_times = times.iloc[validation_start:].reset_index(drop=True)
 
     raw_score_far = float((validation_scores > threshold).mean())
     persistent_alarm_far = float(validation_alarms.mean())
@@ -191,9 +192,6 @@ def summarize_validation(
         "validation_rows": int(len(validation_scores)),
         "raw_score_far": raw_score_far,
         "persistent_alarm_sample_far": persistent_alarm_far,
-        "alarm_active_at_validation_start": bool(
-            alarms[validation_start]
-        ),
         "new_alarm_episodes_in_validation": int(validation_episodes),
         "validation_observed_hours": observed_hours,
         "validation_alarmed_hours": alarmed_seconds / 3600.0,
@@ -319,8 +317,8 @@ def main() -> None:
 
         for method, model in models.items():
             scores = score_in_batches(model["score"], X_held_out)
-            # Calibrate thresholds on the earlier segment, but begin alarm
-            # evaluation with a fresh state at the validation boundary.
+
+            # Reset alarm state at the start of the validation segment.
             validation_scores = scores[calibration_end:]
             validation_timestamps = (
                 timestamps.iloc[calibration_end:]
@@ -337,9 +335,9 @@ def main() -> None:
                 max_gap_seconds=max_gap_seconds,
             )
 
-            # Keep full-length arrays so summarize_validation can use its
-            # existing validation_start indexing. Calibration rows are
-            # deliberately excluded from alarm evaluation.
+            # Keep full-length arrays for summarize_validation's indexing.
+            # Calibration rows are deliberately excluded from alarm
+            # evaluation.
             alarms = np.zeros(len(scores), dtype=np.int8)
             alarms[calibration_end:] = validation_alarms
             activations = [
@@ -358,7 +356,9 @@ def main() -> None:
                 max_gap_seconds=max_gap_seconds,
             )
             result["clear_threshold"] = model["clear_threshold"]
-            result["activation_percentile"] = model["activation_percentile"]
+            result["activation_percentile"] = (
+                model["activation_percentile"]
+            )
             result["clear_percentile"] = model["clear_percentile"]
             report_rows.append(result)
 
@@ -400,10 +400,6 @@ def main() -> None:
             mean_new_alarm_episodes_per_hour=(
                 "new_alarm_episodes_per_hour",
                 "mean",
-            ),
-            folds_alarm_active_at_validation_start=(
-                "alarm_active_at_validation_start",
-                "sum",
             ),
         )
         .reset_index()

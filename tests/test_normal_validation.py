@@ -28,7 +28,7 @@ def test_summarize_validation_reports_raw_and_persistent_alarm_rates():
     assert result["validation_rows"] == 4
     assert result["raw_score_far"] == 0.5
     assert result["persistent_alarm_sample_far"] == 0.5
-    assert result["alarm_active_at_validation_start"] is True
+    assert "alarm_active_at_validation_start" not in result
     assert result["new_alarm_episodes_in_validation"] == 1
     assert result["validation_observed_hours"] > 0
     assert result["validation_fraction_time_alarmed"] == 0.5
