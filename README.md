@@ -15,20 +15,20 @@ The optional dashboard displays saved CSV reports. It does not train models or r
 
 ### BATADAL results
 
-![BATADAL alarm and attack-period details]<img width="1012" height="655" alt="Screenshot From 2026-12-15 19-13-38" src="https://github.com/user-attachments/assets/7f31f40e-e045-4b0b-82ee-f8ff8f03eb29" />
-![BATADAL alarm and attack-period details]<img width="995" height="651" alt="Screenshot From 2026-12-15 19-13-49" src="https://github.com/user-attachments/assets/a008a54a-7aea-432b-a444-d8ec9cba57b5" />
-![BATADAL alarm and attack-period details]<img width="1006" height="658" alt="Screenshot From 2026-12-15 19-14-01" src="https://github.com/user-attachments/assets/122ebbaa-90e1-4b1f-b884-e629ae59b665" />
-![BATADAL alarm and attack-period details]<img width="1010" height="647" alt="Screenshot From 2026-12-15 19-14-11" src="https://github.com/user-attachments/assets/c422aef2-1f42-424b-ac31-713a32e1e2c0" />
-![BATADAL alarm and attack-period details]<img width="988" height="644" alt="Screenshot From 2026-12-15 19-14-20" src="https://github.com/user-attachments/assets/b2644ced-0eb3-4fdc-b10d-77a01edc1599" />
-![BATADAL alarm and attack-period details]<img width="994" height="651" alt="Screenshot From 2026-12-15 19-14-41" src="https://github.com/user-attachments/assets/9ba9e1f4-7762-4293-8e16-f3cb1d14eb81" />
-![BATADAL alarm and attack-period details]<img width="1001" height="650" alt="Screenshot From 2026-12-15 19-15-00" src="https://github.com/user-attachments/assets/c17acef5-a6f8-44af-adcd-97a0d6d78531" />
+<img width="1012" height="655" alt="Screenshot From 2026-12-15 19-13-38" src="https://github.com/user-attachments/assets/7f31f40e-e045-4b0b-82ee-f8ff8f03eb29" />
+<img width="995" height="651" alt="Screenshot From 2026-12-15 19-13-49" src="https://github.com/user-attachments/assets/a008a54a-7aea-432b-a444-d8ec9cba57b5" />
+<img width="1006" height="658" alt="Screenshot From 2026-12-15 19-14-01" src="https://github.com/user-attachments/assets/122ebbaa-90e1-4b1f-b884-e629ae59b665" />
+<img width="1010" height="647" alt="Screenshot From 2026-12-15 19-14-11" src="https://github.com/user-attachments/assets/c422aef2-1f42-424b-ac31-713a32e1e2c0" />
+<img width="988" height="644" alt="Screenshot From 2026-12-15 19-14-20" src="https://github.com/user-attachments/assets/b2644ced-0eb3-4fdc-b10d-77a01edc1599" />
+<img width="994" height="651" alt="Screenshot From 2026-12-15 19-14-41" src="https://github.com/user-attachments/assets/9ba9e1f4-7762-4293-8e16-f3cb1d14eb81" />
+<img width="1001" height="650" alt="Screenshot From 2026-12-15 19-15-00" src="https://github.com/user-attachments/assets/c17acef5-a6f8-44af-adcd-97a0d6d78531" />
 
 ### HAI results
 
-![BATADAL alarm and attack-period details]<img width="992" height="655" alt="Screenshot From 2026-12-15 19-15-51" src="https://github.com/user-attachments/assets/0ede97a9-c026-4b0c-bb0c-477bd7f9677f" />
-![BATADAL alarm and attack-period details]<img width="994" height="648" alt="Screenshot From 2026-12-15 19-16-02" src="https://github.com/user-attachments/assets/b1452a5d-0128-4863-87b0-f7044dee16e8" />
-![BATADAL alarm and attack-period details]<img width="987" height="654" alt="Screenshot From 2026-12-15 19-16-12" src="https://github.com/user-attachments/assets/5250d8c3-90ca-47a9-935e-be48ce78f643" />
-![BATADAL alarm and attack-period details]<img width="1009" height="646" alt="Screenshot From 2026-12-15 19-16-23" src="https://github.com/user-attachments/assets/a9db2ed0-f17d-446b-b5e3-be40b21691ab" />
+<img width="992" height="655" alt="Screenshot From 2026-12-15 19-15-51" src="https://github.com/user-attachments/assets/0ede97a9-c026-4b0c-bb0c-477bd7f9677f" />
+<img width="994" height="648" alt="Screenshot From 2026-12-15 19-16-02" src="https://github.com/user-attachments/assets/b1452a5d-0128-4863-87b0-f7044dee16e8" />
+<img width="987" height="654" alt="Screenshot From 2026-12-15 19-16-12" src="https://github.com/user-attachments/assets/5250d8c3-90ca-47a9-935e-be48ce78f643" />
+<img width="1009" height="646" alt="Screenshot From 2026-12-15 19-16-23" src="https://github.com/user-attachments/assets/a9db2ed0-f17d-446b-b5e3-be40b21691ab" />
 
 ## What the project does
 
