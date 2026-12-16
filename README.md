@@ -1,27 +1,110 @@
-# HAI 23.05 Industrial Anomaly Detection Baselines
+# Industrial Anomaly Detection Baselines
 
-A small, reproducible research project evaluating unsupervised anomaly
-detection baselines on the HIL-based Augmented ICS Security Dataset
-(HAI 23.05).
+A small research project comparing two ways to spot unusual behavior in sensor readings from **simulated industrial systems**:
 
-This is an **offline research benchmark**, not a production intrusion
-detection system. It does not connect to live PLC, DCS, or SCADA equipment.
+- **PCA**, which looks for readings that differ from patterns learned from normal data.
+- **Isolation Forest**, which looks for readings that seem unusual compared with normal data.
 
-## Dataset and data handling
+The project evaluates the methods on two separate datasets: **BATADAL**, a simulated water-distribution system, and **HAI 23.05**, a simulated industrial-control system.
 
-HAI 23.05 contains four normal training files, two labeled test files, and
-separate label files. The upstream project describes the HAI testbed and
-its dataset versions in its repository and technical documentation.
+> **This is an offline research project, not a production monitoring system.** It does not connect to live industrial equipment, and its results do not show that either method is ready to protect a real plant.
 
-Obtain the HAI 23.05 files from the official project:
+## Dashboard screenshots
 
-- https://github.com/icsdataset/hai
-- Kaggle: https://www.kaggle.com/datasets/icsdataset/hai-security-dataset
+The optional dashboard displays saved CSV reports. It does not train models or rerun experiments.
 
-The upstream README states that its work is licensed under CC BY-SA 4.0 and
-requests citation. The dataset is **not included** in this repository. Keep
-the downloaded files outside this repository and check the upstream terms
-before redistributing data or derived material.
+### BATADAL results
+
+![BATADAL dashboard overview](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-13-38.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-13-49.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-14-01.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-14-11.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-14-20.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-14-41.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-15-00.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-15-07.png)
+
+### HAI results
+
+![HAI dashboard results](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-15-51.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-16-02.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-16-12.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-16-23.png)
+
+![BATADAL alarm and attack-period details](/home/barnap86/github_docker/hai-ics-anomaly-check/docs/images/Screenshot%20From%202026-12-15%2019-16-33.png)
+
+## What the project does
+
+The pipeline:
+
+1. Checks timestamps, sensor columns, readings, and labels for common data problems.
+2. Fits each detector using the designated normal training data.
+3. Sets alarm thresholds using a separate portion of normal data.
+4. Requires several unusual readings in a row before starting an alarm, to reduce reactions to brief spikes.
+5. Compares alarms with the available labels and attack periods.
+6. Saves results as CSV files in `reports/`.
+
+The project reports both **reading-level metrics** (such as precision and recall) and **event or stream measures** (such as attack coverage, alarm duration, and alarm episodes). These measures describe different things and should be considered together.
+
+## Main results
+
+### BATADAL
+
+The BATADAL test stream contains **2,089 records**: 407 labeled as attack records and 1,682 labeled as normal. The records include seven attack periods.
+
+| Detector         | Attack records alarmed | Attack records missed | Normal records alarmed | Attack periods with a new alarm |
+| ---------------- | ----------------------:| ---------------------:| ----------------------:| -------------------------------:|
+| PCA              | 80 / 407               | 327 / 407             | 6 / 1,682              | 5 / 7                           |
+| Isolation Forest | 0 / 407                | 407 / 407             | 0 / 1,682              | 0 / 7                           |
+
+PCA's attack-record recall was **19.7%**. It was alarmed for 86 hours across the test stream, including six hours labeled normal. Its alarms began, on average, eight hours into the five attack periods where it raised a new alarm. Isolation Forest did not raise an alarm on the attack records in this test.
+
+On the final 1,753 records of the normal training file used for validation, neither detector raised a persistent alarm. That is encouraging for this particular period, but it does not guarantee low false-alarm rates in other conditions.
+
+The BATADAL attack schedule is public. Treat these results as an **external-dataset evaluation**, not as a blind or secret test.
+
+### HAI 23.05
+
+HAI is a separate experiment. Do not combine its results with BATADAL results.
+
+| Test set | Detector         | Precision | Recall | F1     | Normal-sample false-alarm rate | Attacks covered | New alarms during attacks |
+| -------- | ---------------- | ---------:| ------:| ------:| ------------------------------:| ---------------:| -------------------------:|
+| test1    | PCA              | 0.8792    | 0.3566 | 0.5074 | 0.29%                          | 7 / 14          | 7 / 14                    |
+| test1    | Isolation Forest | 0.0000    | 0.0000 | 0.0000 | 0.00%                          | 0 / 14          | 0 / 14                    |
+| test2    | PCA              | 0.6771    | 0.2912 | 0.4073 | 0.53%                          | 12 / 38         | 12 / 38                   |
+| test2    | Isolation Forest | 0.0210    | 0.0893 | 0.0340 | 15.76%                         | 6 / 38          | 1 / 38                    |
+
+For test2, some attacks were covered by an alarm that was already active when the attack began. That is why attack coverage can be higher than the number of new alarms during attacks.
+
+The project also includes a normal-only evaluation across the four HAI training runs. Its mean persistent alarm time was **1.04% for PCA** and **0.60% for Isolation Forest**. The results varied between runs, and all four runs come from one dataset, not four independent plants or operating environments.
+
+**Important:** HAI test1 and test2 were inspected during project development. They are development data, not an untouched final test set.
+
+## How to interpret the results
+
+In these experiments, PCA generally performed better than Isolation Forest on the supplied test files, but it still missed many attack readings. Isolation Forest had very low detection on these tests and a high false-alarm rate on HAI test2.
+
+An alarm can also remain active after an attack period begins or ends. For that reason, reading-level metrics, attack coverage, new alarm activations, and alarm duration provide different views of detector behavior.
+
+These results describe performance on the documented datasets and settings only. They do **not** establish performance on a real industrial site or prove that the methods can diagnose equipment faults. The project evaluates unusual sensor behavior; anomaly detection is not automatically the same as fault diagnosis.
+
+## Data and licensing
+
+The datasets are **not included** in this repository. Keep downloaded data outside the repository, confirm that the files are from the expected source, and check the source's terms before sharing data or derived material.
+
+### HAI 23.05
+
+Get the HAI dataset from the [official HAI project](https://github.com/icsdataset/hai) or its [Kaggle dataset page](https://www.kaggle.com/datasets/icsdataset/hai-security-dataset). The upstream project requests citation and states CC BY-SA 4.0 terms for its work. The code license in this repository does not change the dataset's terms.
 
 Expected local files:
 
@@ -37,73 +120,90 @@ hai-23.05/
 └── label-test2.csv
 ```
 
-Set the environment variable to the directory containing those files:
+### BATADAL
 
-bash
+Use the appropriate BATADAL files for the experiment and check their source and terms. For the normal-only experiment, the project uses Training Dataset 1. The external evaluation also requires test telemetry and published attack intervals.
 
-```
-export HAI_DATA_DIR="$HOME/path/to/hai-23.05"
-```
-
-The loader validates the sensor schema and timestamps. Test labels are attached only after checking row counts and timestamp alignment. Test 2 labels have minute-resolution timestamps; the loader checks minute-level row alignment before attaching labels by row.
-
-## Evaluation protocol
-
-`src/benchmark.py` runs fixed PCA reconstruction-error and Isolation Forest baselines:
-
-1. A reproducible sample of rows from `hai-train1.csv` through `hai-train3.csv` is used for model fitting.
-2. The first half of `hai-train4.csv` is used to calibrate score thresholds.
-3. The second half of `hai-train4.csv` is reserved for normal-only validation.
-4. `hai-test1.csv` and `hai-test2.csv` are evaluated with their corresponding label files.
-
-Test labels are for reporting only; they must not be used to select thresholds or model settings if the test results are to be presented as independent evaluation.
-
-**Important status:** test1 and test2 have already been inspected during development of this repository. Treat them as development data, not as an untouched final test set. A future final performance claim requires a genuinely unseen dataset or evaluation run.
-
-Alarm logic uses consecutive-sample activation and clearing. Metrics include point-level performance, normal false-alarm rate, time alarmed, alarm episodes, and attack-event attribution. Event reports distinguish alarms that were already active at attack onset from new alarm activations during an attack.
+Training Dataset 2 analysis uses approximate attack labels. Rows marked `ATT_FLAG=-999` are **unlabeled, not confirmed normal**. Do not count alarm activity on those rows as a false-alarm rate.
 
 ## Setup
 
 Use a dedicated Conda environment rather than installing project packages into `base`:
 
-bash
-
-```
-conda create -n hai-project python=3.12
-conda activate hai-project
+```bash
+conda create -n anomaly-baselines python=3.12
+conda activate anomaly-baselines
 python -m pip install -r requirements.txt
 ```
 
-Set `HAI_DATA_DIR`, then run the loader checks and benchmark from the repository root:
+Run the test suite from the repository root:
 
-bash
-
-```
+```bash
 python -m pytest -q
-python -m src.hai_data
-python -m src.benchmark
 ```
 
-Generated reports are written to `reports/` and are ignored by Git by default. Do not commit dataset files.
+### Run the HAI pipeline
 
-## Current baseline results
+Set `HAI_DATA_DIR` to the directory containing the HAI files:
 
-The checked-in code/config produce descriptive development results. The results currently inspected showed PCA outperforming Isolation Forest on the supplied test files, but both missed many attack intervals. These results are not an untouched final test and should not be presented as evidence of production readiness.
+```bash
+export HAI_DATA_DIR="/path/to/hai-23.05"
+
+python -m src.hai_data
+python -m src.benchmark --data-dir "$HAI_DATA_DIR" \
+  --config configs/default.json
+python -m src.normal_validation --data-dir "$HAI_DATA_DIR" \
+  --config configs/default.json
+```
+
+### Run the BATADAL pipeline
+
+Set the environment variables to the local BATADAL files:
+
+```bash
+export BATADAL_NORMAL_CSV="/path/to/Training-Dataset-1.csv"
+export BATADAL_TEST_CSV="/path/to/test-telemetry.csv"
+export BATADAL_TEST_INTERVALS_CSV="/path/to/attack-intervals.csv"
+
+python -m src.batadal_normal_validation
+python -m src.batadal_test_evaluation
+```
+
+Optional exploratory analysis on Training Dataset 2:
+
+```bash
+export BATADAL_DATASET2_CSV="/path/to/Training-Dataset-2.csv"
+python -m src.batadal_training2_dev
+```
+
+The scripts write CSV reports under `reports/`. The exact reports produced depend on which scripts you run. Generated reports are ignored by Git by default; check `.gitignore` before committing files.
+
+## Dashboard
+
+The optional Streamlit dashboard reads available CSV files from `reports/`. It does not download datasets, rerun experiments, train models, or change settings.
+
+From the repository root:
+
+```bash
+python -m pip install streamlit
+streamlit run dashboard/app.py
+```
 
 ## Limitations
 
-- HAI is a simulated/testbed dataset; benchmark performance does not imply effectiveness on a real industrial installation.
-- Only PCA and Isolation Forest baselines are included.
-- Thresholds are calibrated from train4; transfer to other systems, sensors, or operating regimes is unverified.
-- Alarm behavior depends on the configured persistence and clear rules.
-- Test1/test2 have been used during project development.
-- No claim is made that the system detects unknown attacks or is suitable for operational deployment.
+- BATADAL and HAI are simulations, not real industrial plants.
+- These are simple baseline detectors, not validated operational systems.
+- HAI test1/test2 have been inspected during development; BATADAL's attack schedule is public.
+- Results on these files do not establish performance on unseen plants, sensors, or operating conditions.
+- Training Dataset 2 has approximate labels, including unlabeled rows.
+- Changing a method or settings after inspecting test results makes those results development results for the changed system.
+- A strong final performance claim requires genuinely unseen evaluation data and testing across relevant operating conditions.
 
 ## Citation
 
-Please cite the HAI dataset when publishing work that uses it. The upstream repository gives this citation:
+If you publish work using HAI, cite the dataset as requested by its upstream project:
 
-```
+```bibtex
 @misc{hai23,
   author = {Shin, Hyeok-Ki and Lee, Woomyo and Choi, Seungoh and
             Yun, Jeong-Han and Min, Byung-Gi},
@@ -113,73 +213,6 @@ Please cite the HAI dataset when publishing work that uses it. The upstream repo
 }
 ```
 
-## Licenses
+## License
 
-The original code in this repository is licensed under the MIT License;
-see `LICENSE`.
-
-The HAI dataset is separate from this code and is not included here. The
-upstream HAI repository states CC BY-SA 4.0 terms for its work. Obtain the
-data from the official source, retain its attribution, and review its terms
-before redistributing the data or adaptations. This repository's MIT
-license does not relicense the HAI dataset.
-
-## Development evaluation results
-
-These results document the current development pipeline. They are not an
-untouched final evaluation. The HAI test1/test2 labels have been inspected
-during development and must not be presented as an independent final holdout.
-
-### Normal-only development check: leave-one-training-run-out
-
-For each fold, three training runs are used to fit the detectors. The
-held-out run is split chronologically: the first half calibrates activation
-and clear thresholds, and the second half measures normal-operation alarms.
-Thresholds use the configured calibration score percentiles (99th percentile
-to activate, 95th percentile to clear). The alarm state starts fresh at the
-validation boundary. This experiment uses only `hai-train1.csv` through
-`hai-train4.csv`; it does not use test files or attack labels.
-
-Per-fold results:
-
-| Held-out run | Method           | Raw score FAR | Persistent alarm FAR | Validation time alarmed | New alarm episodes/hour |
-| ------------ | ---------------- | -------------:| --------------------:| -----------------------:| -----------------------:|
-| train1       | PCA              | 0.596%        | 0.199%               | 0.199%                  | 0.154                   |
-| train1       | Isolation Forest | 0.923%        | 1.717%               | 1.717%                  | 0.462                   |
-| train2       | PCA              | 1.789%        | 2.532%               | 2.532%                  | 0.840                   |
-| train2       | Isolation Forest | 0.012%        | 0.073%               | 0.073%                  | 0.025                   |
-| train3       | PCA              | 0.629%        | 0.000%               | 0.000%                  | 0.000                   |
-| train3       | Isolation Forest | 0.005%        | 0.000%               | 0.000%                  | 0.000                   |
-| train4       | PCA              | 1.443%        | 1.430%               | 1.430%                  | 0.400                   |
-| train4       | Isolation Forest | 0.303%        | 0.623%               | 0.623%                  | 0.473                   |
-
-Across the four folds, mean persistent alarm time was 1.04% for PCA and 0.60%
-for Isolation Forest. These averages hide run-to-run variation: PCA's
-persistent alarm FAR ranged from 0% to 2.53%, while Isolation Forest's ranged
-from 0% to 1.72%. The four runs are from one dataset, not independent plants
-or operating environments. This normal-only check says nothing about attack
-detection quality.
-
-Recreate this report, with `HAI_DATA_DIR` pointing to the local HAI 23.05
-directory, using:
-
-```
-python -m src.normal_validation
-```
-
-The generated fold-level and summary CSV reports are written under `reports/` and are ignored by Git.
-
-### Attack detection development results: official test files
-
-The following results are reported separately from the normal-only check. They come from the current fixed PCA and Isolation Forest baseline evaluated on `hai-test1.csv` and `hai-test2.csv` with their corresponding labels.
-
-| Test file | Method           | Point F1 | Point recall | Normal-sample FAR | Attacks covered | New alarm activations during attacks |
-| --------- | ---------------- | -------- | ------------ | ----------------- | --------------- | ------------------------------------ |
-| test1     | PCA              | 0.5074   | 0.3566       | 0.29%             | 7/14            | 7/14                                 |
-| test1     | Isolation Forest | 0.0000   | 0.0000       | 0.00%             | 0/14            | 0/14                                 |
-| test2     | PCA              | 0.4073   | 0.2912       | 0.53%             | 12/38           | 12/38                                |
-| test2     | Isolation Forest | 0.0340   | 0.0893       | 15.76%            | 6/38            | 1/38                                 |
-
-An attack can be covered by an alarm that was already active at its onset; coverage is therefore not necessarily a new attack-triggered alarm. Event reports distinguish pre-existing alarms from activations during the event. Point metrics and event metrics answer different questions and should be reported separately.
-
-Because these test labels have already been inspected during development, test1/test2 are development data for this project, not an untouched final holdout. Do not tune on these results and then describe them as independent final-test performance. A future final claim requires genuinely unseen labeled data or a new evaluation run.
+The original code in this repository is licensed under the MIT License; see `LICENSE`. Dataset files are not included, and their terms are separate from the code license.
