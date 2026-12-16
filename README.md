@@ -203,3 +203,23 @@ If you publish work using HAI, cite the dataset as requested by its upstream pro
 ## License
 
 The original code in this repository is licensed under the MIT License; see `LICENSE`. Dataset files are not included, and their terms are separate from the code license.
+
+### What we learn from this project
+This project teaches more than how to run PCA and Isolation Forest. It shows how to build and evaluate an end-to-end anomaly-detection experiment:
+
+- Prepare and validate time-series data: check timestamps, sensor columns, missing values, and label alignment instead of silently guessing how to fix problems.
+- Avoid data leakage: fit models on training data and choose alarm thresholds on separate normal data, rather than using attack labels to tune the detector.
+- Turn scores into alarms: a few unusual readings in a row can trigger an alarm, which is more practical than treating every isolated spike as an incident.
+- Evaluate from several angles: precision and recall describe individual readings; event coverage, alarm delay, duration, and false alarms describe how the alarm behaves over time.
+- Interpret results honestly: PCA did better than Isolation Forest on these particular datasets, but still missed many attacks. The evaluation supports a comparison of baselines, not a claim that either is ready for a real plant.
+- Communicate limits: the datasets are simulated, the test data has been inspected during development, and unusual behavior is not necessarily the same as a confirmed equipment fault.
+
+### What to do next
+
+- Clarify the target. Decide whether the goal is to detect equipment faults, cyberattacks, or any unusual sensor behavior. Those are different tasks and need different labels and success criteria.
+- Strengthen the evaluation. Use a genuinely unseen dataset or later time period, and keep it untouched until the method and settings are finalized. Test across different operating conditions, not just one dataset.
+- Study alarm usefulness. Measure detection delay, missed events, false alarms per day or week, and how long alarms remain active. Agree on acceptable levels with the intended users.
+- Investigate failure cases. Review the attacks PCA missed and the HAI test2 false alarms. Check whether the issues come from particular sensors, operating modes, threshold choices, or alarm persistence rules.
+- Compare more approaches carefully. Add simple reference methods, such as per-sensor limits, and possibly other anomaly detectors. Keep the same fair data splits and report all methods with the same metrics.
+- Test robustness. Check sensitivity to sensor noise, missing readings, timestamp gaps, changing operating patterns, and threshold settings.
+- Improve reproducibility and presentation. Document exact data sources, configurations, and commands; make sure screenshots and reports do not expose private local paths; and keep datasets and generated files out of Git where appropriate.
