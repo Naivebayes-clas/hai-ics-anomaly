@@ -8,6 +8,60 @@ A small research project comparing two ways to spot unusual behavior in sensor r
 The project evaluates the methods on two separate datasets: **BATADAL**, a simulated water-distribution system, and **HAI 23.05**, a simulated industrial-control system.
 
 > **This is an offline research project, not a production monitoring system.** It does not connect to live industrial equipment, and its results do not show that either method is ready to protect a real plant.
+> **Think of the data as a long sequence of sensor readings. Some readings are labeled “attack,” and the detector switches an alarm on or off as it processes the sequence. We can judge it at two levels:**
+
+Reading by reading: Did it flag the right individual readings?
+Attack by attack and over time: Did it warn during each attack, how quickly, and for how long?
+Precision and recall: individual readings
+Suppose there are 100 readings labeled as attacks. The detector alarms on 20 of them, and it also alarms on 5 readings labeled normal.
+
+Recall asks: Of all the attack readings, how many did the detector alarm on?
+Here, recall is 20 out of 100, or 20%. Low recall means it missed many attack readings.
+
+Precision asks: Of all the readings where the detector alarmed, how many were actually attack readings?
+Here, it alarmed on 25 readings total, of which 20 were attacks. Precision is 20 out of 25, or 80%. Low precision means many alarms occurred on normal readings.
+
+So, recall is about missed attacks; precision is about how trustworthy an alarmed reading is.
+
+Event coverage: did it catch each attack period?
+An attack event is a stretch of time when an attack is happening. One event may contain many attack readings.
+
+Event coverage asks: For how many separate attack events was the alarm active at some point?
+
+For example, if there are 10 attack events and the alarm was active during 6 of them, coverage is 6 out of 10, or 60%.
+
+Coverage does not necessarily mean the detector noticed the attack and switched on because of it. The alarm might already have been on before the attack began. That event is covered, but the alarm may not have been triggered by the attack.
+
+Alarm delay: how long until a new alarm starts?
+Alarm delay is the time from the beginning of an attack event until the detector starts a new alarm.
+
+For example, if an attack begins at 10:00 and a new alarm starts at 10:05, the delay is 5 minutes. A long delay means the detector eventually reacted, but slowly.
+
+Delay is usually measured for events where a new alarm starts during the attack. If an alarm was already active before the attack, there may be no new activation to time.
+
+Alarm duration: how long was the alarm on?
+Alarm duration is the amount of time the alarm stayed active.
+
+An alarm might start during an attack and remain on after the attack ends. That extra time matters: an alarm that stays on too long can distract operators or obscure later problems.
+
+Duration is different from event coverage. Coverage asks did the alarm overlap an attack? Duration asks how much time was the alarm active?
+
+False alarms: alarms when the data is normal
+A false alarm occurs when the detector alarms during readings labeled normal. There are several ways to count them:
+
+False-alarm readings: How many normal readings were alarmed?
+False-alarm time: How much time was the alarm active during normal operation?
+False-alarm episodes: How many separate times did an alarm start during normal operation?
+These can tell different stories. For example, one alarm that stays active for an hour may count as one episode, many alarmed readings, and an hour of alarm time.
+
+Putting it together
+Imagine an attack lasts 10 minutes:
+
+The detector alarms for only 2 minutes of it: it has partial event coverage and misses many attack readings, so recall may be low.
+It starts alarming 8 minutes after the attack begins: 8-minute alarm delay.
+It also alarms during normal periods: those are false alarms, reducing precision.
+If it remains on for 20 minutes total, including 10 minutes after the attack ends, that is its alarm duration.
+That’s why one score is not enough. Precision and recall summarize individual readings; event coverage, delay, duration, and false alarms explain whether the alarm would be useful over time.
 
 ## Dashboard screenshots
 
